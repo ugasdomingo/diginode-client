@@ -13,7 +13,8 @@
       </p>
       <HomeActions class="rise rise--4" :question="question" />
       <p class="landing__pill rise rise--5">
-        <strong>Desde {{ euro(web.from_price) }} €</strong> · Tuya desde el primer día
+        <strong>A medida desde {{ euro(web.from_price) }} €</strong> ·
+        <a href="#web-local">Web local desde {{ euro(LOCAL_WEB.launch) }} €</a>
       </p>
       <a href="#web" class="landing__scroll" aria-label="Ver más"><span /></a>
     </section>
@@ -44,7 +45,33 @@
       </p>
     </section>
 
-    <!-- 3 · Una sola decisión -->
+    <!-- 3 · Producto cerrado para negocios de barrio -->
+    <section id="web-local" class="landing__section landing__close">
+      <div v-reveal class="landing__card local">
+        <h2>Web local<br /><span>para negocios de barrio.</span></h2>
+        <p class="local__price">
+          <strong>{{ euro(LOCAL_WEB.launch) }} €</strong> + IVA
+          <small>las {{ LOCAL_WEB.launchUnits }} primeras · después, {{ euro(LOCAL_WEB.price) }} €</small>
+        </p>
+        <ul class="local__list">
+          <li v-for="item in LOCAL_WEB.includes" :key="item">{{ item }}</li>
+        </ul>
+        <a
+          :href="localLink"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="commercial-button"
+          @click="trackEvent('lead_cta_click')"
+          >Quiero mi web local</a
+        >
+        <p class="landing__fine">
+          Mantenimiento: {{ LOCAL_WEB.monthly }} €/mes + IVA, sin permanencia · Con reservas o
+          pedidos: {{ euro(LOCAL_WEB.withBooking) }} € + IVA
+        </p>
+      </div>
+    </section>
+
+    <!-- 4 · Una sola decisión -->
     <section id="contacto" class="landing__section landing__close">
       <div v-reveal class="landing__card">
         <h2>Aclara tus dudas<br /><span>o recibe una propuesta.</span></h2>
@@ -66,10 +93,14 @@ import ProposalForm from '@/components/public/ProposalForm.vue'
 import LandingBackground from '@/components/public/LandingBackground.vue'
 import { useServices } from '@/data/services'
 import { vReveal } from '@/composables/useReveal'
+import { CONTACT } from '@/data/contact'
+import { LOCAL_WEB } from '@/data/localWeb'
+import { trackEvent } from '@/lib/analytics'
 const { services, load } = useServices()
 const euro = (value) => new Intl.NumberFormat('es-ES', { useGrouping: 'always' }).format(value)
 const web = computed(() => services.value.find((service) => service.id === 'web_project'))
 const question = 'Hola, vengo de vuestra web y tengo una duda sobre una página web para mi negocio.'
+const localLink = `${CONTACT.whatsapp}?text=${encodeURIComponent('Hola, me interesa la Web local para mi negocio.')}`
 // Matches the internal pricing starting points (pricing_service.js in the API).
 const prices = computed(() => [
   ['Web profesional', `${euro(web.value.from_price)} €`],
@@ -83,3 +114,34 @@ const shift = [
 ]
 onMounted(load)
 </script>
+<style scoped lang="scss">
+#web-local {
+  scroll-margin-top: 110px;
+}
+.landing__pill a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.local__price {
+  font-size: 1.1rem;
+  strong {
+    color: #ffb94d;
+    font-size: clamp(2.6rem, 6vw, 3.6rem);
+    letter-spacing: -0.04em;
+  }
+  small {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 0.95rem;
+  }
+}
+.local__list {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #e3ecf7;
+}
+</style>
